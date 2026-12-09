@@ -24,7 +24,7 @@ A BepInEx 5 mod that adds three passive accessories to **SULFUR**. Equip them in
 
 ### Towel
 
-**+25 Fire, Frost, and Poison Resistance and +5 Armor.** The bonuses use SULFUR's native stats, so the three resistances help against both matching damage and status buildup.
+**+25 Fire, Frost, and Poison Resistance and +5 Armor.**
 
 > Any hoopy frood should know where their towel is.
 
