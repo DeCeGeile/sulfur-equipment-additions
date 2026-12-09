@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Version>0.3.1</Version>
+    <GameDir Condition="'$(GameDir)' == ''">$(MSBuildProgramFiles32)/Steam/steamapps/common/SULFUR</GameDir>
+    <BepInExDir Condition="'$(BepInExDir)' == ''">$(GameDir)/BepInEx</BepInExDir>
+    <ManagedDir>$(GameDir)/Sulfur_Data/Managed</ManagedDir>
+    <PackageDir Condition="'$(PackageDir)' == ''">$(MSBuildProjectDirectory)/../Sulfur/latest</PackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(BepInExDir)/core/BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(BepInExDir)/core/0Harmony.dll" Private="false" />
+    <Reference Include="I2AsmDef" HintPath="$(ManagedDir)/I2AsmDef.dll" Private="false" />
+    <Reference Include="PerfectRandom.Sulfur.Core" HintPath="$(ManagedDir)/PerfectRandom.Sulfur.Core.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(ManagedDir)/UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(ManagedDir)/UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(ManagedDir)/UnityEngine.ImageConversionModule.dll" Private="false" />
+    <EmbeddedResource Include="assets/bandolier-v2.png" LogicalName="SulfurEquipmentAdditions.Bandolier.png" />
+    <EmbeddedResource Include="assets/third-eye.png" LogicalName="SulfurEquipmentAdditions.ThirdEye.png" />
+    <EmbeddedResource Include="assets/towel.png" LogicalName="SulfurEquipmentAdditions.Towel.png" />
+  </ItemGroup>
+
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ManagedDir)/PerfectRandom.Sulfur.Core.dll')"
+           Text="Set GameDir to the folder containing Sulfur.exe." />
+    <Error Condition="!Exists('$(BepInExDir)/core/BepInEx.dll') Or !Exists('$(BepInExDir)/core/0Harmony.dll')"
+           Text="Set BepInExDir to the active BepInEx 5 installation." />
+  </Target>
+
+  <Target Name="PackagePlugin" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PackageDir)" />
+  </Target>
+</Project>
