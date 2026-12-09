@@ -31,12 +31,11 @@ A BepInEx 5 mod that adds three passive accessories to **SULFUR**. Equip them in
 ## Requirements
 
 - **SULFUR on Steam for Windows** and **BepInEx 5 for Unity Mono (x64)**. The SULFUR BepInEx pack includes HarmonyX. [SULFUR BepInEx pack](https://thunderstore.io/c/sulfur/p/BepInEx/BepInExPack/)
-- For building from source, use a .NET SDK and your local SULFUR and BepInEx files. The project targets `netstandard2.1` and builds with the .NET 10 SDK.
 
 ## Installation
 
 1. Install BepInEx 5 and launch SULFUR once to confirm that the loader starts.
-2. Build `SulfurEquipmentAdditions.dll` using the [instructions below](#build-from-source).
+2. Download `SulfurEquipmentAdditions.dll` under Assets on the [latest release](https://github.com/DeCeGeile/sulfur-equipment-additions/releases/latest).
 3. Copy the DLL to `BepInEx/plugins/SulfurEquipmentAdditions/` in the SULFUR install. If you use a mod manager, install it in the active BepInEx profile and launch the modded game. To update, replace the previous copy of the DLL.
 4. Launch SULFUR. Look for `Registered Bandolier`, `Registered Third Eye`, and `Registered Towel` in `BepInEx/LogOutput.log` to confirm that all three registered. The sprites are included in the DLL.
 
@@ -54,22 +53,6 @@ StockCustomItemsAtRalphie = true
 This puts one of each mod accessory in Ralphie's regular shop at the Church when its stock rerolls. The setting defaults to `false`. After changing it, restart SULFUR and reroll the shop if it still shows cached stock.
 
 Accessories use fixed item IDs in saves. Keep the plugin installed when loading and saving a run whose mod accessories you want to retain.
-
-## Build from source
-
-Run the Release build from the repository root in PowerShell.
-
-```powershell
-dotnet build .\SulfurEquipmentAdditions.csproj -c Release
-```
-
-The project defaults to Steam's standard Windows library. For a different library, point `GameDir` to the folder containing `Sulfur.exe`.
-
-```powershell
-dotnet build .\SulfurEquipmentAdditions.csproj -c Release -p:GameDir="D:\SteamLibrary\steamapps\common\SULFUR"
-```
-
-Set `BepInExDir` to the profile's `BepInEx` folder if it lives separately from the game. A Release build copies the DLL to `../Sulfur/latest/` by default. Pass `-p:PackageDir=./latest` to put it in a local `latest` folder instead.
 
 ## Source map
 
