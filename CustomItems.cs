@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using I2.Loc;
 using PerfectRandom.Sulfur.Core;
 using PerfectRandom.Sulfur.Core.Items;
+using Environment = System.Environment;
 
 namespace SulfurEquipmentAdditions;
 
@@ -11,7 +13,14 @@ internal static class CustomItems
 {
     private static readonly Dictionary<ItemId, ItemDefinition> Definitions = new();
     private static readonly Dictionary<string, string> TooltipTerms = new(StringComparer.Ordinal);
+    private static readonly (string Name, Action Register)[] Registrations =
+    {
+        ("Bandolier", Bandolier.Register),
+        ("Third Eye", ThirdEye.Register),
+        ("Towel", Towel.Register)
+    };
     private static ItemDatabase database;
+    private static bool registrationComplete;
     internal static IReadOnlyCollection<ItemDefinition> Registered => Definitions.Values;
 
     internal static ItemDefinition Get(ItemId id) => Definitions.TryGetValue(id, out var item) ? item : null;
@@ -37,52 +46,74 @@ internal static class CustomItems
     internal static void Register(ItemId id, string assetName, ItemDefinition cached, Func<ItemDefinition> create)
     {
         var items = database.GetRawList();
-        if (cached != null && ReferenceEquals(Get(id), cached) && items.Contains(cached))
-            return;
-
         foreach (var item in items)
         {
             if (item != null && !ReferenceEquals(item, cached) && (item.id == id || item.name == assetName))
             {
-                EquipmentAdditionsPlugin.Log.LogError($"Cannot register {assetName}. Item ID {id.value} or asset name is already in use.");
-                return;
+                throw new InvalidOperationException(
+                    $"Cannot register '{assetName}' (item ID {id.value}). Conflicts with '{item.name}' (item ID {item.id.value}).");
             }
         }
 
-        try
-        {
-            var item = cached != null ? cached : create();
-            if (!items.Contains(item))
-                items.Add(item);
-            Definitions[id] = item;
-            string key = "Items/" + assetName;
-            TooltipTerms[key] = item.displayName;
-            TooltipTerms[key + "_description"] = item.description;
-            TooltipTerms[key + "_flavor"] = item.flavor;
-            EquipmentAdditionsPlugin.Log.LogInfo($"Registered {item.displayName} (item ID {id.value}).");
-        }
-        catch (Exception exception)
-        {
-            EquipmentAdditionsPlugin.Log.LogError(exception);
-        }
+        var definition = cached != null ? cached : create();
+        if (!items.Contains(definition))
+            items.Add(definition);
+        Definitions[id] = definition;
+        string key = "Items/" + assetName;
+        TooltipTerms[key] = definition.displayName;
+        TooltipTerms[key + "_description"] = definition.description;
+        TooltipTerms[key + "_flavor"] = definition.flavor;
     }
 
     [HarmonyPatch(typeof(ItemDatabase), nameof(ItemDatabase.InitRuntime))]
     private static class RegisterItems
     {
         [HarmonyPriority(Priority.Last)]
-        private static void Prefix(ItemDatabase __instance)
+        private static void Prefix(ItemDatabase __instance, out List<string> __state)
         {
-            if (!ReferenceEquals(database, __instance))
+            __state = null;
+            if (ReferenceEquals(database, __instance) && registrationComplete &&
+                Definitions.Values.All(__instance.GetRawList().Contains))
+                return;
+
+            database = __instance;
+            registrationComplete = false;
+            Definitions.Clear();
+            TooltipTerms.Clear();
+            __state = new List<string>();
+            foreach (var (name, register) in Registrations)
             {
-                Definitions.Clear();
-                TooltipTerms.Clear();
-                database = __instance;
+                try
+                {
+                    register();
+                }
+                catch (Exception error)
+                {
+                    __state.Add($"Failed to register {name}.{Environment.NewLine}{error}");
+                }
+            }
+        }
+
+        private static void Finalizer(List<string> __state, Exception __exception)
+        {
+            if (__exception != null)
+            {
+                registrationComplete = false;
+                __state ??= new List<string>();
+                __state.Add($"SULFUR item database initialization failed.{Environment.NewLine}{__exception}");
+            }
+            if (__state == null)
+                return;
+
+            if (__state.Count == 0)
+            {
+                registrationComplete = true;
+                EquipmentAdditionsPlugin.Log.LogInfo($"Registered all {Registrations.Length} accessories.");
+                return;
             }
 
-            Bandolier.Register();
-            ThirdEye.Register();
-            Towel.Register();
+            string details = string.Join(Environment.NewLine + Environment.NewLine, __state);
+            EquipmentAdditionsPlugin.Log.LogError($"Accessory registration failed.{Environment.NewLine}{details}");
         }
     }
 

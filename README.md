@@ -37,20 +37,19 @@ A BepInEx 5 mod that adds three passive accessories to **SULFUR**. Equip them in
 1. Install BepInEx 5 and launch SULFUR once to confirm that the loader starts.
 2. Download `SulfurEquipmentAdditions.dll` under Assets on the [latest release](https://github.com/DeCeGeile/sulfur-equipment-additions/releases/latest).
 3. Copy the DLL to `BepInEx/plugins/SulfurEquipmentAdditions/` in the SULFUR install. If you use a mod manager, install it in the active BepInEx profile and launch the modded game. To update, replace the previous copy of the DLL.
-4. Launch SULFUR. Look for `Registered Bandolier`, `Registered Third Eye`, and `Registered Towel` in `BepInEx/LogOutput.log` to confirm that all three registered. The sprites are included in the DLL.
+4. Launch SULFUR. The sprites are included in the DLL.
+
+### Check the BepInEx log
+
+Open `BepInEx/LogOutput.log` in your SULFUR install or your mod manager's active profile. Search for `SULFUR Equipment Additions`. A successful registration prints one info line, `Registered all 3 accessories.` A failure prints an error summary with the failed item or initialization step, the cause, and a stack trace.
 
 ## Loot and test shop
 
-The three accessories roll in shared pools that already contain passive equipment. Each matches the highest eligible vanilla accessory weight in that pool. The Sheriff's Badge loose-loot pool is a 50/50 draw between the badge and Bandolier. The dedicated Oxygen Tank drop stays guaranteed.
+All three accessories are distributed into existing loot pools.
 
-For quick testing, close the game and edit `BepInEx/config/decegeile.sulfur.equipmentadditions.cfg`, which is created on the first launch with the mod.
+For quick testing, set `StockCustomItemsAtRalphie = true` under `[Testing]` in `BepInEx/config/decegeile.sulfur.equipmentadditions.cfg`, then restart SULFUR and reroll Ralphie's shop at the Church.
 
-```ini
-[Testing]
-StockCustomItemsAtRalphie = true
-```
-
-This puts one of each mod accessory in Ralphie's regular shop at the Church when its stock rerolls. The setting defaults to `false`. After changing it, restart SULFUR and reroll the shop if it still shows cached stock.
+## Saves
 
 Accessories use fixed item IDs in saves. Keep the plugin installed when loading and saving a run whose mod accessories you want to retain.
 

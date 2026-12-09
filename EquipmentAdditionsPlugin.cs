@@ -1,10 +1,11 @@
+using System;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 
 namespace SulfurEquipmentAdditions;
 
-[BepInPlugin(PluginId, "SULFUR Equipment Additions", "0.3.2")]
+[BepInPlugin(PluginId, "SULFUR Equipment Additions", "0.3.3")]
 [BepInProcess("Sulfur.exe")]
 public sealed class EquipmentAdditionsPlugin : BaseUnityPlugin
 {
@@ -15,17 +16,17 @@ public sealed class EquipmentAdditionsPlugin : BaseUnityPlugin
     private void Awake()
     {
         Log = Logger;
-        TestShopStock.Enabled = Config.Bind("Testing", "StockCustomItemsAtRalphie", false,
-            "Include one of each item from SULFUR Equipment Additions when Ralphie's Church shop restocks.");
         var harmony = new Harmony(PluginId);
         try
         {
+            TestShopStock.Enabled = Config.Bind("Testing", "StockCustomItemsAtRalphie", false,
+                "Include one of each item from SULFUR Equipment Additions when Ralphie's Church shop restocks.");
             harmony.PatchAll(typeof(EquipmentAdditionsPlugin).Assembly);
         }
-        catch
+        catch (Exception error)
         {
+            Logger.LogError($"Equipment Additions initialization failed.{Environment.NewLine}{error}");
             harmony.UnpatchSelf();
-            throw;
         }
     }
 }
