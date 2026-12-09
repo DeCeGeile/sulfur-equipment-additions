@@ -20,7 +20,7 @@ A BepInEx 5 mod that adds three passive accessories to **SULFUR**. Equip them in
 
 **Increases ranged headshot damage by 100%.** The bonus also applies to eye hits and doubles damage after any existing headshot multiplier.
 
-> How does this help you look down a scope? Who asked?
+> Sees the secrets of the universe, including how to absolutely dome your enemies.
 
 ### Towel
 

@@ -16,7 +16,8 @@ internal static class ThirdEye
 
     internal static void Register() =>
         CustomItems.Register(Id, AssetName, itemAsset, () => itemAsset = AccessoryDefinition.Create(
-            Id, AssetName, "Third Eye", "Increases headshot damage by 100%", "How does this help you look down a scope? Who asked?",
+            Id, AssetName, "Third Eye", "Increases headshot damage by 100%",
+            "Sees the secrets of the universe, including how to absolutely dome your enemies.",
             "SulfurEquipmentAdditions.ThirdEye.png", new Vector2Int(1, 1), basePrice: 4000));
 
     [HarmonyPatch(typeof(Unit), "GetHitboxColliderMultiplier")]

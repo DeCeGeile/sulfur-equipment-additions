@@ -4,7 +4,7 @@ using HarmonyLib;
 
 namespace SulfurEquipmentAdditions;
 
-[BepInPlugin(PluginId, "SULFUR Equipment Additions", "0.3.1")]
+[BepInPlugin(PluginId, "SULFUR Equipment Additions", "0.3.2")]
 [BepInProcess("Sulfur.exe")]
 public sealed class EquipmentAdditionsPlugin : BaseUnityPlugin
 {
